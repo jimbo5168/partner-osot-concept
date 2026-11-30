@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commitline · Ask-to-Commitment Concept</title>
+<meta name="description" content="Commitline: an ask-to-commitment console for a first-party customer integration TPM. Independent concept by Jim Chao, built with synthetic data.">
+<meta name="theme-color" content="#111214">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Work+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Martian+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23111214'/%3E%3Crect x='6' y='8' width='12' height='4' fill='%23f1ede4'/%3E%3Crect x='6' y='14' width='16' height='4' fill='%23f1ede4'/%3E%3Crect x='6' y='20' width='20' height='4' fill='%23e5482d'/%3E%3C/svg%3E">
+</head>
+<body class="is-intro">
+<a class="skip" href="#main">Skip to content</a>
+<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+
+<!-- ================= OPENING ================= -->
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+  <div class="intro__grid" aria-hidden="true"></div>
+  <div class="intro__strips" id="introStrips" aria-hidden="true"></div>
+  <div class="intro__grain" aria-hidden="true"></div>
+  <div class="intro__wipe" id="introWipe" aria-hidden="true"></div>
+
+  <div class="intro__center" id="introCenter">
+    <p class="intro__kicker mono"><span class="dot"></span>Independent concept by Jim Chao · synthetic data</p>
+    <h1 class="intro__title" id="introTitle">
+      <span class="intro__line" data-scramble="42 asks.">42 asks.</span>
+      <span class="intro__line" data-scramble="3 customers.">3 customers.</span>
+      <span class="intro__line intro__line--serif">One plan engineering <em>can keep.</em></span>
+    </h1>
+    <div class="intro__rule" aria-hidden="true"><i></i></div>
+    <button class="btn-enter" id="enterBtn" type="button">
+      <span class="btn-enter__label">Enter the console</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <p class="intro__hint">Plays a 30-second story with narration and music. Mute any time.</p>
+    <button class="intro__skip" id="skipBtn" type="button">Enter without sound</button>
+  </div>
+
+  <div class="story" id="story" aria-live="polite" hidden>
+    <p class="story__kicker mono">The story · synthetic example</p>
+    <p class="story__text" id="storyText"></p>
+    <div class="story__id" id="storyId">
+      <div class="story__metric mono"><span>ask</span><b id="storyAsk">B-07</b><span>requirement</span><b class="v" id="storyReq">PR-04</b><span>commit now</span><b id="storyNow">6 of 10</b></div>
+      <p class="story__caption">Atlas, Beacon and Cirrus are made-up internal customers. B-07 is Beacon's seventh ask. PR-04 is shared platform requirement 4, built from three customers' asks. "Commit now" means it fits inside 60 engineering weeks of capacity.</p>
+    </div>
+    <button class="story__skip" id="storySkip" type="button">Skip story</button>
+  </div>
+
+  <div class="intro__cards" aria-hidden="true">
+    <div class="oc" data-k="0"><i class="mono">Intake bar</i><b><span id="ocIn">0</span> <small>asks in</small></b><span class="oc__row"><em class="mono" id="ocOut">0</em> bounced: no business case or no acceptance criteria</span></div>
+    <div class="oc" data-k="1"><i class="mono">Same need, three wordings</i><b>B-07 ≈ A-03 ≈ C-02</b><span class="oc__row">more serving capacity in Region West</span></div>
+    <div class="oc" data-k="2"><i class="mono">Shared requirement</i><b>PR-04</b><span class="oc__row">headroom +40% in West · p95 latency under 300 ms</span></div>
+    <div class="oc oc--v" data-k="3"><i class="mono">Executive review</i><b><span id="ocNow">0</span> <small>commit now</small></b><span class="oc__row" id="ocNote">51 of 60 engineering weeks · one recommendation</span></div>
+  </div>
+</div>
+
+<!-- ================= SOUND DOCK ================= -->
+<div class="dock" id="dock" aria-label="Sound controls">
+  <button class="dock__btn" id="musicBtn" type="button" aria-pressed="false" aria-label="Music">
+    <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="dock__txt">Music <b>off</b></span>
+  </button>
+  <button class="dock__btn" id="voiceBtn" type="button" aria-pressed="false" aria-label="Narration">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Zm7 9a7 7 0 0 1-14 0M12 19v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="dock__txt">Voice <b>off</b></span>
+  </button>
+  <button class="dock__btn dock__btn--icon" id="replayIntro" type="button" aria-label="Replay the opening">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+</div>
+
+<!-- ================= NAV ================= -->
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Commitline, back to top">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="7" width="12" height="4" fill="currentColor"/><rect x="5" y="14" width="17" height="4" fill="currentColor"/><rect x="5" y="21" width="22" height="4" fill="var(--verm)"/></svg>
+    <span>Commitline</span>
+  </a>
+  <nav class="rail" aria-label="Sections">
+    <a href="#s1" data-rail="s1"><b>1</b>Intake</a>
+    <a href="#s2" data-rail="s2"><b>2</b>Requirement</a>
+    <a href="#s3" data-rail="s3"><b>3</b>Merge</a>
+    <a href="#s4" data-rail="s4"><b>4</b>Prioritize</a>
+    <a href="#s5" data-rail="s5"><b>5</b>Trace</a>
+    <a href="#s6" data-rail="s6"><b>6</b>Review</a>
+    <a href="#why" data-rail="why"><b>J</b>Why Jim</a>
+  </nav>
+  <span class="nav__tag mono">Concept · synthetic data</span>
+  <i class="nav__progress" id="navProgress"></i>
+</header>
+
+<main id="main">
+<!-- ================= HERO ================= -->
+<section class="hero" id="top" data-narrate="intro">
+  <div class="wrap hero__grid">
+    <div class="hero__copy">
+      <p class="label-pill mono"><span class="dot"></span>Independent concept by Jim Chao · synthetic data</p>
+      <h2 class="hero__title" id="heroTitle">From a pile of asks to <em>commitments</em> engineering can keep.</h2>
+      <p class="hero__lede">A working console for a customer integration TPM: hold every internal customer to one intake bar, turn scenarios into requirements with SLOs, merge what overlaps, prioritize against real capacity, trace each ask to delivery, and walk into the executive review with one recommendation.</p>
+      <div class="hero__cta">
+        <a class="btn-ink" href="#s1"><span>Walk the six steps</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="btn-line" href="#map">Jump to the JD map</a>
+      </div>
+    </div>
+    <div class="hero__viz card-fx" data-notilt>
+      <div class="viz__head"><span class="mono">Live intake belt · synthetic</span><span class="legend mono"><i class="lg lg--a"></i>Atlas <i class="lg lg--b"></i>Beacon <i class="lg lg--c"></i>Cirrus <i class="lg lg--x"></i>bounced</span></div>
+      <canvas id="belt" class="hero__belt" aria-label="Animated belt: asks from three customers pass an intake bar, some bounce, the rest merge and stack into commitments"></canvas>
+      <div class="belt__foot mono"><span>in <b id="beltIn">0</b></span><span>bounced <b class="r" id="beltOut">0</b></span><span>merged <b id="beltMerged">0</b></span><span>committed <b id="beltCommit">0</b></span></div>
+    </div>
+  </div>
+  <div class="wrap hero__stats">
+    <div class="stat card-fx"><b data-count="42">0</b><span>asks this half from three made-up internal customers</span></div>
+    <div class="stat card-fx"><b data-count="9">0</b><span>bounced at the intake bar, each with the exact gap named</span></div>
+    <div class="stat card-fx"><b data-count="10">0</b><span>shared platform requirements merged from 33 accepted asks</span></div>
+    <div class="stat card-fx stat--v"><b data-count="6">0</b><span>committed now, inside 60 engineering weeks</span></div>
+  </div>
+  <div class="marq" aria-hidden="true">
+    <div class="marq__row"><span>stack-ranked intake</span><span>business justification</span><span>acceptance criteria</span><span>availability · latency · capacity</span><span>dedup and merge</span><span>conflict tradeoffs</span><span>capacity line</span><span>traceability</span><span>automation first</span><span>one recommendation</span></div>
+  </div>
+</section>
+
+<!-- ================= S1 INTAKE ================= -->
+<section class="sec" id="s1" data-narrate="s1">
+  <div class="wrap">
+    <header class="sec__head">
+      <p class="sec__num mono"><b>1</b>Intake bar</p>
+      <h2 class="sec__title">No ask enters engineering until it clears the bar.</h2>
+      <p class="sec__jd"><span class="mono">JD</span>"Require each customer to submit a stack-ranked list of asks with business justification, and hold the bar on clarity, priority and acceptance criteria before work enters engineering."</p>
+    </header>
+    <div class="intake">
+      <div class="card-fx intake__board" data-notilt>
+        <div class="card__bar">
+          <p class="mono">Stack-ranked list · top 6 of 14 per customer</p>
+          <div class="seg" role="radiogroup" aria-label="Customer" id="custSeg">
+            <span class="seg__thumb" aria-hidden="true"></span>
+            <button type="button" role="radio" aria-checked="true" data-v="A">Atlas</button>
+            <button type="button" role="radio" aria-checked="false" data-v="B">Beacon</button>
+            <button type="button" role="radio" aria-checked="false" data-v="C">Cirrus</button>
+          </div>
+        </div>
+        <div class="gate-legend mono" aria-hidden="true"><span>rank · ask · business justification</span><span class="gl"><i>J</i>justified <i>R</i>unique rank <i>C</i>clear outcome <i>A</i>acceptance criteria</span></div>
+        <ol class="asks" id="askList"></ol>
+        <div class="intake__actions">
+          <button class="btn-ink btn-sm" id="runIntake" type="button"><span>Run the intake bar</span></button>
+          <span class="mono intake__hint">Tap a returned ask to see the note sent back.</span>
+        </div>
+      </div>
+      <div class="intake__side">
+        <div class="card-fx tally">
+          <p class="mono">This half, all three customers</p>
+          <div class="tally__nums">
+            <div><b data-count="42">0</b><span>received</span></div>
+            <div><b data-count="33">0</b><span>accepted</span></div>
+            <div class="r"><b data-count="9">0</b><span>returned</span></div>
+          </div>
+          <div class="tally__bars" id="tallyBars"></div>
+        </div>
+        <div class="card-fx bounce" id="bounceCard">
+          <p class="mono">Returned to customer · note</p>
+          <div class="bounce__body" id="bounceBody">
+            <h3 id="bounceTitle">A-08 · "Make it more reliable"</h3>
+            <p id="bounceWhy">Returned: no measurable outcome. Which service, which availability target, and what does done look like?</p>
+            <p class="bounce__tpl mono" id="bounceTpl">Template: Outcome · Metric now → target · Who is affected · Rank among your asks</p>
+          </div>
+          <button class="btn-line btn-sm" id="fixAsk" type="button">Customer adds the missing piece</button>
+        </div>
+      </div>
+    </div>
+    <aside class="how card-fx">
+      <p class="how__k mono">How I'd approach it</p>
+      <ul>
+        <li>Publish the bar before the first ask arrives: one stack-ranked list per customer, a business case per ask, acceptance criteria that say what done looks like.</li>
+        <li>Return incomplete asks kindly and fast, with a note that names the exact gap, and review each customer's ranked list with their lead every week so the order stays theirs.</li>
+        <li>From my Comverse deployment years: I analyzed customer change requests and defects and recommended corrections before work moved. Same discipline, earlier in the funnel.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= S2 SCENARIO TO REQUIREMENT ================= -->
+<section class="sec" id="s2" data-narrate="s2">
+  <div class="wrap">
+    <header class="sec__head">
+      <p class="sec__num mono"><b>2</b>Scenario to requirement</p>
+      <h2 class="sec__title">The customer's words in, a requirement engineering can plan against out.</h2>
+      <p class="sec__jd"><span class="mono">JD</span>"Turn customer scenarios into concise technical requirements, including scope, dependencies, service level objectives (availability, latency, capacity) and acceptance criteria that engineering can plan against."</p>
+    </header>
+    <div class="s2">
+      <div class="card-fx scen" data-notilt>
+        <p class="mono card__k">Scenario · Beacon, ask B-07 (as written)</p>
+        <p class="scen__text" id="scenText">
+          <span class="ph" data-f="scope">Our model-hosting launch goes live in Region West in week 6.</span>
+          <span class="ph" data-f="cap">Traffic there roughly doubles for the first two weeks.</span>
+          <span class="ph" data-f="lat">Last launch, requests waited more than two seconds and users left.</span>
+          <span class="ph" data-f="avail">We can't have the West endpoint go down during launch week.</span>
+          <span class="ph" data-f="dep">We think quota limits and the scheduler were part of it.</span>
+          <span class="ph" data-f="ac">We'd call it done if a launch-sized load test passes before week 5.</span>
+        </p>
+        <p class="scen__hint mono">Hover a sentence to see where it went.</p>
+        <div class="scen__also mono">Also asked by <b class="ca">A-03 Atlas</b> <b class="cc">C-02 Cirrus</b>, merged in step 3</div>
+      </div>
+      <div class="arrowcol" aria-hidden="true"><svg viewBox="0 0 40 120"><path d="M20 4v104M8 96l12 14 12-14" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+      <div class="card-fx req" data-notilt id="reqCard">
+        <div class="card__bar"><p class="mono">PR-04 · draft requirement</p><span class="pill mono" id="reqPill">drafting</span></div>
+        <h3>Regional serving headroom, Region West</h3>
+        <dl class="req__dl">
+          <div data-f="scope"><dt class="mono">Scope</dt><dd data-type="In: West serving pool for launch weeks 6 to 8. Out: other regions, pricing, model quality."></dd></div>
+          <div data-f="dep"><dt class="mono">Dependencies</dt><dd data-type="Quota service limit raise; scheduler headroom alarms; capacity block lead time (owner: Capacity Eng)."></dd></div>
+          <div data-f="avail"><dt class="mono">Availability</dt><dd data-type="99.95% monthly for the West endpoint; no planned maintenance in weeks 6 to 7."></dd></div>
+          <div data-f="lat"><dt class="mono">Latency</dt><dd data-type="p95 under 300 ms, p99 under 800 ms to first token at launch load."></dd></div>
+          <div data-f="cap"><dt class="mono">Capacity</dt><dd data-type="Sustain 2x current West peak with 40% headroom for 14 days."></dd></div>
+          <div data-f="ac"><dt class="mono">Acceptance</dt><dd data-type="Given 2x peak for 4 hours, when the load test runs in week 5, then p95 stays under 300 ms and errors under 0.1%."></dd></div>
+        </dl>
+        <div class="slo">
+          <div class="slo__g" data-v="99.95" data-max="100" data-min="99"><svg viewBox="0 0 120 70"><path class="slo__track" d="M10 62a50 50 0 0 1 100 0"/><path class="slo__arc" d="M10 62a50 50 0 0 1 100 0"/></svg><b class="mono">99.95%</b><span>availability</span></div>
+          <div class="slo__g" data-v="300" data-max="1000" data-min="0" data-inv="1"><svg viewBox="0 0 120 70"><path class="slo__track" d="M10 62a50 50 0 0 1 100 0"/><path class="slo__arc" d="M10 62a50 50 0 0 1 100 0"/></svg><b class="mono">300 ms</b><span>p95 latency</span></div>
+          <div class="slo__g" data-v="140" data-max="200" data-min="0"><svg viewBox="0 0 120 70"><path class="slo__track" d="M10 62a50 50 0 0 1 100 0"/><path class="slo__arc" d="M10 62a50 50 0 0 1 100 0"/></svg><b class="mono">+40%</b><span>capacity headroom</span></div>
+        </div>
+        <button class="btn-line btn-sm" id="retype" type="button">Rewrite from the scenario</button>
+      </div>
+    </div>
+    <aside class="how card-fx">
+      <p class="how__k mono">How I'd approach it</p>
+      <ul>
+        <li>Keep the scenario in the customer's own words on top, then pull out scope, dependencies, the three SLOs and testable acceptance criteria underneath, one page at most.</li>
+        <li>Name an owner for every dependency before the requirement is called ready, and agree the acceptance test with the engineering lead, not after the build.</li>
+        <li>At T-Mobile I translated business needs into system requirements, specifications and partner API integration designs, including Smarsh Archive, and directed Mavenir's implementation against them. At Comverse I produced approved Methods of Procedure for deployments designed for five-nines availability.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= S3 DEDUP / MERGE ================= -->
+<section class="sec" id="s3" data-narrate="s3">
+  <div class="wrap">
+    <header class="sec__head">
+      <p class="sec__num mono"><b>3</b>Dedup and merge</p>
+      <h2 class="sec__title">Twelve asks from three customers. Six shared requirements, one real conflict.</h2>
+      <p class="sec__jd"><span class="mono">JD</span>"Apply systems thinking across all customer portfolios to find duplicate, overlapping and conflicting asks. Merge them into shared platform requirements, and surface the tradeoffs when needs can't be reconciled."</p>
+    </header>
+    <div class="card-fx merge" data-notilt>
+      <div class="card__bar">
+        <p class="mono">View</p>
+        <div class="seg" role="radiogroup" aria-label="Group asks by" id="mergeSeg">
+          <span class="seg__thumb" aria-hidden="true"></span>
+          <button type="button" role="radio" aria-checked="true" data-v="cust">By customer</button>
+          <button type="button" role="radio" aria-checked="false" data-v="req">By shared requirement</button>
+        </div>
+      </div>
+      <div class="merge__stage" id="mergeStage">
+        <div class="mcol" data-col="A"><h4 class="mono"><i class="lg lg--a"></i>Atlas</h4></div>
+        <div class="mcol" data-col="B"><h4 class="mono"><i class="lg lg--b"></i>Beacon</h4></div>
+        <div class="mcol" data-col="C"><h4 class="mono"><i class="lg lg--c"></i>Cirrus</h4></div>
+      </div>
+      <div class="merge__stats mono">
+        <span>all customers: <b data-count="33">0</b> accepted asks</span><span><b data-count="14">0</b> duplicates folded</span><span><b data-count="8">0</b> overlaps merged</span><span><b data-count="1">0</b> conflict surfaced</span><span>→ <b data-count="10">0</b> shared requirements</span>
+      </div>
+    </div>
+    <div class="conflict card-fx" id="conflict">
+      <div class="conflict__head">
+        <p class="mono card__k"><i class="warn-tri" aria-hidden="true"></i>Conflict · PR-09 model version policy</p>
+        <h3>Beacon needs versions pinned. Cirrus needs weekly upgrades. On one shared pool, both can't be true.</h3>
+      </div>
+      <div class="conflict__grid">
+        <div class="opt"><i class="mono">B-04 · Beacon</i><b>Pin model versions 90 days</b><span>Enterprise tenants need change control before any upgrade.</span></div>
+        <div class="opt"><i class="mono">C-06 · Cirrus</i><b>Rolling weekly runtime upgrades</b><span>Security fixes and speedups ship every week.</span></div>
+        <div class="opt opt--rec"><i class="mono">Recommended</i><b>Split pools: pinned tier capped at 8 weeks, rolling default</b><span>Costs about 6 engineering weeks and about 5% packing efficiency on the pinned tier. Revisit at the next planning cycle.</span></div>
+      </div>
+      <div class="tradeoff" id="tradeoffBar" aria-label="Tradeoff between options">
+        <div class="tradeoff__row"><span class="mono">change control</span><i><s style="--w:95%"></s></i><i><s style="--w:20%"></s></i><i><s style="--w:80%"></s></i></div>
+        <div class="tradeoff__row"><span class="mono">upgrade speed</span><i><s style="--w:10%"></s></i><i><s style="--w:100%"></s></i><i><s style="--w:85%"></s></i></div>
+        <div class="tradeoff__row"><span class="mono">pool efficiency</span><i><s style="--w:55%"></s></i><i><s style="--w:95%"></s></i><i><s style="--w:80%"></s></i></div>
+        <div class="tradeoff__key mono"><span>pin</span><span>rolling</span><span>split</span></div>
+      </div>
+    </div>
+    <aside class="how card-fx">
+      <p class="how__k mono">How I'd approach it</p>
+      <ul>
+        <li>Cluster by the outcome each ask needs, not by the words used: "more West capacity", "launch headroom" and "no timeouts in West" are one requirement.</li>
+        <li>When needs truly conflict, put both costs side by side with the customers' leads, then recommend one option and write down what the other side gives up.</li>
+        <li>On the T-Mobile Message Store I collected product, operations and marketing requirements, consolidated them, and wrote them as one set of technical requirements.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= S4 PRIORITIZE ================= -->
+<section class="sec" id="s4" data-narrate="s4">
+  <div class="wrap">
+    <header class="sec__head">
+      <p class="sec__num mono"><b>4</b>Prioritize against capacity</p>
+      <h2 class="sec__title">Ten requirements, sixty engineering weeks. The line decides, in the open.</h2>
+      <p class="sec__jd"><span class="mono">JD</span>"Drive prioritization with engineering leaders, balancing customer impact against reliability, efficiency, platform strategy and capacity, so commitments reflect what engineering can deliver."</p>
+    </header>
+    <div class="prio">
+      <div class="card-fx prio__board" data-notilt>
+        <div class="card__bar">
+          <p class="mono">Weigh by</p>
+          <div class="seg seg--wrap" role="radiogroup" aria-label="Prioritization lens" id="lensSeg">
+            <span class="seg__thumb" aria-hidden="true"></span>
+            <button type="button" role="radio" aria-checked="true" data-v="bal">Balanced</button>
+            <button type="button" role="radio" aria-checked="false" data-v="cust">Customer impact</button>
+            <button type="button" role="radio" aria-checked="false" data-v="rel">Reliability</button>
+            <button type="button" role="radio" aria-checked="false" data-v="eff">Efficiency</button>
+          </div>
+        </div>
+        <div class="cap">
+          <label class="mono" for="capRange">Engineering capacity <b id="capVal">60</b> weeks</label>
+          <input class="range" type="range" id="capRange" min="40" max="80" step="2" value="60">
+        </div>
+        <ol class="prow-list" id="prioList"></ol>
+      </div>
+      <div class="prio__side">
+        <div class="card-fx nnl">
+          <p class="mono">Now · Next · Later</p>
+          <div class="nnl__cols">
+            <div><b class="mono">Now</b><ul id="nnlNow"></ul></div>
+            <div><b class="mono">Next</b><ul id="nnlNext"></ul></div>
+            <div><b class="mono">Later</b><ul id="nnlLater"></ul></div>
+          </div>
+        </div>
+        <div class="card-fx trade">
+          <p class="mono">Written tradeoff</p>
+          <p class="trade__txt" id="tradeTxt"></p>
+          <p class="trade__dyn mono" id="tradeDyn"></p>
+        </div>
+      </div>
+    </div>
+    <aside class="how card-fx">
+      <p class="how__k mono">How I'd approach it</p>
+      <ul>
+        <li>Score in the open with engineering leads, take capacity from their estimates, and keep a buffer for interrupts instead of filling the line to the last week.</li>
+        <li>Write the tradeoff next to everything that falls below the line, so a customer hears why, not just "not this half".</li>
+        <li>For T-Mobile's cold-storage move I used traffic and TTL capacity modeling plus a proof of concept to weigh slower retrieval before signing off the design. The relevant data-center footprint fell 30% after deployment.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= S5 TRACE + AUTOMATION ================= -->
+<section class="sec" id="s5" data-narrate="s5">
+  <div class="wrap">
+    <header class="sec__head">
+      <p class="sec__num mono"><b>5</b>Traceability and automation</p>
+      <h2 class="sec__title">Every ask traced to work, owner, commitment and status. Nobody types a status report.</h2>
+      <p class="sec__jd"><span class="mono">JD</span>"Keep Azure DevOps as the single source of truth, tracing each customer ask to engineering work items, owners, commitments and delivery status." · "Lead with automation first ... Use program measures to cut rework and improve predictability."</p>
+    </header>
+    <div class="card-fx chain" data-notilt>
+      <div class="card__bar">
+        <p class="mono">Trace a requirement</p>
+        <div class="seg" role="radiogroup" aria-label="Requirement" id="traceSeg">
+          <span class="seg__thumb" aria-hidden="true"></span>
+          <button type="button" role="radio" aria-checked="true" data-v="PR-04">PR-04</button>
+          <button type="button" role="radio" aria-checked="false" data-v="PR-02">PR-02</button>
+          <button type="button" role="radio" aria-checked="false" data-v="PR-09">PR-09</button>
+        </div>
+      </div>
+      <div class="chain__wrap">
+        <svg class="chain__svg" id="chainSvg" aria-hidden="true"></svg>
+        <div class="chain__cols" id="chainCols">
+          <div class="ccol"><h4 class="mono">Customer asks</h4><div class="ccol__in" data-c="asks"></div></div>
+          <div class="ccol"><h4 class="mono">Requirement</h4><div class="ccol__in" data-c="req"></div></div>
+          <div class="ccol"><h4 class="mono">Work items</h4><div class="ccol__in" data-c="wi"></div></div>
+          <div class="ccol"><h4 class="mono">Owner</h4><div class="ccol__in" data-c="own"></div></div>
+          <div class="ccol"><h4 class="mono">Commitment · status</h4><div class="ccol__in" data-c="st"></div></div>
+        </div>
+      </div>
+      <p class="chain__note mono" id="chainNote"></p>
+    </div>
+    <div class="auto">
+      <div class="card-fx auto__card">
+        <p class="mono card__k">Saved query · runs on every intake</p>
+        <pre class="q mono" id="qText"></pre>
+        <p class="auto__out"><b class="mono" data-count="9">0</b> asks returned automatically this half, with the gap named</p>
+      </div>
+      <div class="card-fx auto__card">
+        <p class="mono card__k">Dashboard · committed vs delivered</p>
+        <div class="bars" id="sdBars"></div>
+        <p class="auto__out">Built from linked work items, refreshed hourly, no hand-typed status</p>
+      </div>
+      <div class="card-fx auto__card">
+        <p class="mono card__k">Agent · dedup suggestions, human approves</p>
+        <ul class="sug" id="sugList">
+          <li><span class="mono">B-10 ≈ B-07</span><i style="--s:.91"></i><b class="mono">0.91</b><button type="button" class="chip-btn">Merge</button></li>
+          <li><span class="mono">C-02 ≈ A-03</span><i style="--s:.88"></i><b class="mono">0.88</b><button type="button" class="chip-btn">Merge</button></li>
+          <li><span class="mono">A-11 ≈ B-09</span><i style="--s:.34"></i><b class="mono">0.34</b><button type="button" class="chip-btn chip-btn--no">Keep apart</button></li>
+        </ul>
+        <p class="auto__out">The agent proposes, the TPM decides. Every merge is logged on the ask.</p>
+      </div>
+    </div>
+    <div class="card-fx pred" data-notilt>
+      <div class="card__bar">
+        <p class="mono">Program measures · eight sprints, synthetic</p>
+        <div class="seg" role="radiogroup" aria-label="Before or after automation" id="autoSeg">
+          <span class="seg__thumb" aria-hidden="true"></span>
+          <button type="button" role="radio" aria-checked="false" data-v="before">Manual</button>
+          <button type="button" role="radio" aria-checked="true" data-v="after">Automation first</button>
+        </div>
+      </div>
+      <div class="pred__grid">
+        <svg class="pred__chart" id="predChart" viewBox="0 0 560 220" role="img" aria-label="Line chart: commitments delivered rise from 64 to 89 percent while rework falls from 22 to 8 percent over eight sprints"></svg>
+        <div class="pred__nums">
+          <div><b class="mono" id="pSay">89%</b><span>of commitments delivered when promised (say/do)</span></div>
+          <div><b class="mono" id="pRework">8%</b><span>asks reopened for rework</span></div>
+          <div><b class="mono" id="pHours">2 h</b><span>TPM hours a week on status and dedup</span></div>
+        </div>
+      </div>
+    </div>
+    <aside class="how card-fx">
+      <p class="how__k mono">How I'd approach it</p>
+      <ul>
+        <li>One record per ask, linked to its work items and owners, with status computed from the linked items rather than typed into a deck.</li>
+        <li>Automate the boring parts first: the intake check, the dedup suggestions and the weekly status. Then measure say/do and rework so predictability is a number, not a feeling.</li>
+        <li>At T-Mobile I held MMS program-schedule responsibility and built an operational dashboard for the Message Store platform. Azure DevOps queries and dashboards are the first tool I'd learn here; I already build agent prototypes on my own time (independent, not production).</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= S6 EXEC REVIEW ================= -->
+<section class="sec" id="s6" data-narrate="s6">
+  <div class="wrap">
+    <header class="sec__head">
+      <p class="sec__num mono"><b>6</b>Executive review</p>
+      <h2 class="sec__title">Not a list of options. One recommendation, with the risk written down.</h2>
+      <p class="sec__jd"><span class="mono">JD</span>"Lead customer and executive reviews with presence and clarity. Work through complex, competing inputs behind the scenes, and arrive with a clear recommendation, decision or delivery outlook."</p>
+    </header>
+    <div class="exec">
+      <div class="flip" id="flip">
+        <article class="flip__face flip__front card-fx" data-notilt>
+          <div class="stamp mono" id="stamp" aria-hidden="true">Recommend<br>approve</div>
+          <p class="mono card__k">Recommendation · platform commitments this half</p>
+          <h3 class="exec__dec">Approve six commitments (51 of 60 weeks) and the split-pool plan for model versions.</h3>
+          <div class="exec__grid">
+            <div>
+              <h4 class="mono">Why</h4>
+              <ul class="exec__why">
+                <li>All three customers' top shared ask (West headroom) lands before Beacon's week 6 launch.</li>
+                <li>Nine weeks stay unallocated for interrupts, so the six can be kept.</li>
+                <li>The version conflict gets a decision now instead of an escalation in week 5.</li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="mono">Risks · owner · mitigation</h4>
+              <ul class="risks">
+                <li><i class="sev sev--m mono">M</i><span><b>Capacity block lead time</b> · Capacity Eng · order the block this week</span></li>
+                <li><i class="sev sev--m mono">M</i><span><b>Pinned tier packs about 5% worse</b> · accepted, revisit next cycle</span></li>
+                <li><i class="sev sev--h mono">H</i><span><b>Load-test quota blocks WI-3120</b> · escalated to the EPM, decision by Thursday</span></li>
+              </ul>
+            </div>
+          </div>
+          <h4 class="mono">Delivery outlook</h4>
+          <div class="outlook" id="outlook">
+            <div class="ol"><span>PR-04 West headroom</span><i><s style="--a:0%;--b:38%"></s></i><b class="mono">wk 5 · 80%</b></div>
+            <div class="ol"><span>PR-02 streaming latency</span><i><s style="--a:15%;--b:62%"></s></i><b class="mono">wk 8 · 75%</b></div>
+            <div class="ol"><span>PR-06 quota visibility</span><i><s style="--a:10%;--b:40%"></s></i><b class="mono">wk 5 · 90%</b></div>
+            <div class="ol"><span>PR-09 split pools</span><i><s style="--a:35%;--b:75%"></s></i><b class="mono">wk 9 · 65%</b></div>
+          </div>
+          <div class="exec__ask"><span class="mono">Decision needed</span><b>PR-09 split pools, by Friday.</b></div>
+          <button class="btn-line btn-sm" id="flipBtn" type="button" aria-pressed="false">See what's behind it</button>
+        </article>
+        <article class="flip__face flip__back card-fx" data-notilt aria-hidden="true">
+          <p class="mono card__k">Behind the scenes · worked before the room</p>
+          <h3>Everything that did not need the executive's time.</h3>
+          <div class="behind">
+            <div><b data-count="42">0</b><span>asks read and ranked with customers</span></div>
+            <div><b data-count="9">0</b><span>returned at the intake bar</span></div>
+            <div><b data-count="14">0</b><span>duplicates folded</span></div>
+            <div><b data-count="4">0</b><span>prioritization lenses tested</span></div>
+            <div><b data-count="3">0</b><span>capacity scenarios (52, 60, 68 weeks)</span></div>
+            <div><b data-count="1">0</b><span>conflict that needs a decision</span></div>
+          </div>
+          <p class="behind__note">Customer leads have seen their ranked lists and the tradeoffs below the line before this review.</p>
+          <button class="btn-line btn-sm" id="flipBack" type="button">Back to the recommendation</button>
+        </article>
+      </div>
+    </div>
+    <aside class="how card-fx">
+      <p class="how__k mono">How I'd approach it</p>
+      <ul>
+        <li>Do the sorting before the room: one page, one decision, the risks with owners, and a delivery outlook with confidence, not a menu.</li>
+        <li>Pre-wire customer leads so nothing on the page is a surprise to them, and close each item with customer sign-off at completion.</li>
+        <li>In T-Mobile's voicemail AI program I led a five-vendor evaluation across accuracy, cost and integration and recommended one; the SVP gave final approval for the AI Voice project. I set up executive cost reviews that moved from daily to weekly to monthly.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= WHY JIM ================= -->
+<section class="sec why" id="why" data-narrate="why">
+  <div class="wrap">
+    <header class="sec__head">
+      <p class="sec__num mono"><b>J</b>Why Jim</p>
+      <h2 class="sec__title">The customers are synthetic. The experience is real.</h2>
+      <p class="why__role">Principal Engineer / Technical Product Owner, System Architecture, T-Mobile · Feb 2013 to Apr 2026 · in carrier messaging platforms since 1999</p>
+    </header>
+    <div class="proofs">
+      <article class="proof card-fx"><i class="mono">Requirements consolidation</i><h3>One set of technical requirements</h3><p>Owned Message Store product definition, roadmap and managed deployment. Collected product, operations and marketing requirements and wrote them as one set of technical requirements.</p></article>
+      <article class="proof card-fx"><i class="mono">Partner requirements</i><h3>Mavenir and partner APIs</h3><p>Translated business needs into system requirements, specifications and partner API integration designs, including Smarsh Archive, and directed Mavenir's implementation against them while holding MMS program-schedule responsibility.</p></article>
+      <article class="proof card-fx"><i class="mono">Recommendation, not options</i><h3>Five-vendor voicemail AI evaluation</h3><p>Compared AWS, Google, Microsoft, IBM and Nuance on accuracy, cost and integration; recommended one, with SVP final approval for the AI Voice project. OPEX about <b>-60%</b>, accuracy about <b>+30%</b>, on time and within budget.</p></article>
+      <article class="proof card-fx"><i class="mono">Executive cadence</i><h3>Executive cost reviews</h3><p>Established executive cost reviews for the voicemail AI program, progressing from daily to weekly and monthly.</p></article>
+      <article class="proof card-fx"><i class="mono">Capacity tradeoff</i><h3>Cold storage, <b>-30%</b> footprint</h3><p>Signed off the cold-storage design after traffic and TTL capacity modeling and a proof of concept weighed slower retrieval; the relevant data-center footprint fell 30% after deployment.</p></article>
+      <article class="proof card-fx"><i class="mono">Inventor</i><h3>8 U.S. patents and publications</h3><p>4 granted patents and 4 published applications, in messaging, voicemail AI and storage.</p></article>
+    </div>
+    <p class="why__gap"><b>What I'd learn first:</b> Azure DevOps (I haven't run programs in it or in Jira), and the AI infrastructure stack this team serves: model serving, inference and GPU capacity. <b>What I bring on day one:</b> turning many stakeholders' asks into one technical requirement set, recommendations executives can approve, and delivery discipline from five-nines deployments and large subscriber migrations.</p>
+  </div>
+</section>
+
+<!-- ================= JD MAP ================= -->
+<section class="sec map" id="map">
+  <div class="wrap">
+    <header class="sec__head">
+      <p class="sec__num mono"><b>M</b>JD coverage map</p>
+      <h2 class="sec__title">Each JD line, where it is shown, and the real evidence behind it.</h2>
+    </header>
+    <div class="cov card-fx" data-notilt>
+      <div class="cov__row cov__row--h mono"><span>JD line</span><span>Shown in</span><span>Real evidence</span></div>
+      <div class="cov__row"><span>Primary program lead for first-party customers; trusted relationships with engineering and product leaders</span><a href="#top">Hero · 6 Review</a><span>Message Store product owner working across product, operations and marketing stakeholders; directed Mavenir implementation</span></div>
+      <div class="cov__row"><span>Own intake; stack-ranked asks with business justification; hold the bar on clarity, priority, acceptance criteria</span><a href="#s1">1 · Intake</a><span>Comverse: analyzed customer change requests and defects and recommended corrections (closest match; no formal intake program claimed)</span></div>
+      <div class="cov__row"><span>Customer scenarios into technical requirements with scope, dependencies, SLOs, acceptance criteria</span><a href="#s2">2 · Requirement</a><span>Business needs into system requirements, specifications and partner API designs; five-nines Methods of Procedure; retention policies enforced in the platform</span></div>
+      <div class="cov__row"><span>Find duplicate, overlapping, conflicting asks; merge into shared requirements; surface tradeoffs</span><a href="#s3">3 · Merge</a><span>Consolidated product, operations and marketing requirements into one set of technical requirements</span></div>
+      <div class="cov__row"><span>Prioritize with engineering leaders: customer impact vs reliability, efficiency, strategy, capacity</span><a href="#s4">4 · Prioritize</a><span>Cold-storage tradeoff after capacity modeling and POC; footprint -30%</span></div>
+      <div class="cov__row"><span>Single source of truth; trace asks to work items, owners, commitments, status</span><a href="#s5">5 · Trace</a><span>MMS program-schedule responsibility; Message Store operational dashboard. Azure DevOps: to learn first</span></div>
+      <div class="cov__row"><span>Automation first: queries, dashboards, scripts, AI agents; measures for rework and predictability</span><a href="#s5">5 · Trace</a><span>Operational dashboard; independent agent prototypes (not production); writes code for demos</span></div>
+      <div class="cov__row"><span>Customer and executive reviews; arrive with a recommendation, decision or delivery outlook</span><a href="#s6">6 · Review</a><span>Five-vendor voicemail AI recommendation with SVP approval; executive cost reviews daily to weekly to monthly</span></div>
+      <div class="cov__row"><span>Track delivery against commitments, resolve blockers, secure customer sign-off</span><a href="#s6">6 · Review</a><span>Voicemail AI launch and user migration on time and within budget; Rogers 550,000-subscriber migration after the customer approved the plan</span></div>
+      <div class="cov__row"><span>AI or ML infrastructure (preferred)</span><a href="#why">Why Jim</a><span>Adjacent only: Kubernetes-based ML anti-spam on billions of messages a month. Model serving and GPU capacity: to learn first</span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <p><b>Commitline</b> is an independent concept by Jim Chao for the Microsoft application, Principal Technical Program Manager, Customer Integration and Delivery, job 200068333. Atlas, Beacon and Cirrus, every ask, requirement, work item, team and number on this page are synthetic. It is not Microsoft production data and not T-Mobile production data, and it is not affiliated with or endorsed by Microsoft.</p>
+    <a class="btn-line" href="#top">Back to top</a>
+  </div>
+</footer>
+
+<!-- Libraries: exact versions from cdnjs / jsDelivr, with a self-hosted copy if the CDN is unreachable -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+<script>window.gsap||document.write('<script src="assets/vendor/gsap.min.js?v=1"><\/script>')</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
+<script>window.ScrollTrigger||document.write('<script src="assets/vendor/ScrollTrigger.min.js?v=1"><\/script>')</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js"></script>
+<script>window.SplitText||document.write('<script src="assets/vendor/SplitText.min.js?v=1"><\/script>')</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/Flip.min.js"></script>
+<script>window.Flip||document.write('<script src="assets/vendor/Flip.min.js?v=1"><\/script>')</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+<script>window.anime||document.write('<script src="assets/vendor/anime.min.js?v=1"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>window.Lenis||document.write('<script src="assets/vendor/lenis.min.js?v=1"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
+<script>window.Motion||document.write('<script src="assets/vendor/motion.min.js?v=1"><\/script>')</script>
+<script src="assets/js/audio.js?v=1"></script>
+<script src="assets/js/app.js?v=1"></script>
+</body>
+</html>
