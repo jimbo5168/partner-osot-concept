@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyline · Speed-to-Lead Program Cockpit</title>
+<meta name="description" content="Keyline: a TPM program cockpit that runs one cross-team initiative from a business goal to reliable delivery. Independent concept by Jim Chao, built with synthetic data.">
+<meta name="theme-color" content="#0b2027">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Fira+Sans:wght@400;500;600&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230b2027'/%3E%3Cpath d='M5 9h9l6 7h7M5 23h9l6-7' fill='none' stroke='%2314b8a6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='16' r='4' fill='%23ffc53d'/%3E%3C/svg%3E">
+</head>
+<body class="is-intro">
+<a class="skip" href="#main">Skip to content</a>
+<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+
+<!-- ================= OPENING ================= -->
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+  <div class="intro__dots" aria-hidden="true"></div>
+  <svg class="intro__map" id="introMap" aria-hidden="true"></svg>
+  <div class="intro__grain" aria-hidden="true"></div>
+  <div class="intro__wipe" id="introWipe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+  <div class="intro__center" id="introCenter">
+    <p class="intro__kicker mono"><span class="dot"></span>Independent concept by Jim Chao · synthetic data</p>
+    <h1 class="intro__title" id="introTitle">
+      <span class="intro__line" data-scramble="Five minutes.">Five minutes.</span>
+      <span class="intro__line" data-scramble="Four teams.">Four teams.</span>
+      <span class="intro__line intro__line--soft">One program that <mark>ships.</mark></span>
+    </h1>
+    <div class="intro__rule" aria-hidden="true"><i></i></div>
+    <button class="btn-enter" id="enterBtn" type="button">
+      <span class="btn-enter__label">Enter the cockpit</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <p class="intro__hint">Plays a 35-second story with narration and music. Mute any time.</p>
+    <button class="intro__skip" id="skipBtn" type="button">Enter without sound</button>
+  </div>
+
+  <div class="story" id="story" aria-live="polite" hidden>
+    <p class="story__kicker mono">The story · synthetic example</p>
+    <p class="story__text" id="storyText"></p>
+    <div class="story__id" id="storyId">
+      <div class="story__metric mono"><span>goal</span><b id="storyGoal">≤ 5 min</b><span>teams</span><b id="storyTeams">4</b><span>riskiest link</span><b class="v" id="storyRisk">KL-03</b></div>
+      <p class="story__caption">Keyline is a made-up program. Lead Intake, Messaging, Mobile App and Support Ops are fictional teams. KL-03 is workstream 3 of the Keyline program: routing each new lead to an available agent. Every number is synthetic.</p>
+    </div>
+    <button class="story__skip" id="storySkip" type="button">Skip story</button>
+  </div>
+
+  <div class="intro__deck" aria-hidden="true">
+    <div class="oc" data-k="0"><i class="mono">Business goal · fictional</i><b>First reply ≤ 5 min</b><span class="oc__row">for every new lead, on every team</span></div>
+    <div class="oc oc--bad" data-k="1"><i class="mono">Today · synthetic</i><b><span id="ocMed">0</span> min <small>median</small></b><span class="oc__row">time to first reply, measured across all leads</span></div>
+    <div class="oc" data-k="2"><i class="mono">Four teams own the path</i><b>Intake · Messaging · App · Support</b><span class="oc__row">plus Product, Design and Operations</span></div>
+    <div class="oc oc--bad" data-k="3"><i class="mono">Riskiest dependency</i><b>KL-03 · routing</b><span class="oc__row">needs a live "who is free" signal from the Mobile App team</span></div>
+    <div class="oc" data-k="4"><i class="mono">Program</i><b>1 map · 1 re-plan · 1 view</b><span class="oc__row">dependencies, the slip planned for, one live status</span></div>
+    <div class="oc oc--v" data-k="5"><i class="mono">Leadership</i><b>One page</b><span class="oc__row">a recommendation, the risk, and a date</span></div>
+  </div>
+</div>
+
+<!-- ================= SOUND DOCK ================= -->
+<div class="dock" id="dock" aria-label="Sound controls">
+  <button class="dock__btn" id="musicBtn" type="button" aria-pressed="false" aria-label="Music">
+    <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="dock__txt">Music <b>off</b></span>
+  </button>
+  <button class="dock__btn" id="voiceBtn" type="button" aria-pressed="false" aria-label="Narration">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Zm7 9a7 7 0 0 1-14 0M12 19v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="dock__txt">Voice <b>off</b></span>
+  </button>
+  <button class="dock__btn dock__btn--icon" id="replayIntro" type="button" aria-label="Replay the opening">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+</div>
+
+<!-- ================= NAV ================= -->
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Keyline, back to top">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 9h9l6 7h8M4 23h9l6-7" fill="none" stroke="var(--teal)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="16" r="4.5" fill="var(--sun)" stroke="var(--ink)" stroke-width="1.5"/></svg>
+    <span>Keyline</span>
+  </a>
+  <nav class="rail" aria-label="Sections">
+    <a href="#s1" data-rail="s1"><b>1</b>Goal</a>
+    <a href="#s2" data-rail="s2"><b>2</b>Clarity</a>
+    <a href="#s3" data-rail="s3"><b>3</b>Architecture</a>
+    <a href="#s4" data-rail="s4"><b>4</b>Execution</a>
+    <a href="#s5" data-rail="s5"><b>5</b>Reliability</a>
+    <a href="#s6" data-rail="s6"><b>6</b>AI</a>
+    <a href="#s7" data-rail="s7"><b>7</b>Review</a>
+    <a href="#why" data-rail="why"><b>J</b>Why Jim</a>
+  </nav>
+  <span class="nav__tag mono">Concept · synthetic data</span>
+  <i class="nav__progress" id="navProgress"></i>
+</header>
+
+<main id="main">
+<!-- ================= HERO ================= -->
+<section class="hero" id="top" data-narrate="intro">
+  <div class="wrap hero__grid">
+    <div class="hero__copy">
+      <p class="label-pill mono"><span class="dot"></span>Independent concept by Jim Chao · synthetic data</p>
+      <h2 class="hero__title" id="heroTitle">From one business goal to <mark>reliable delivery</mark>, across four teams.</h2>
+      <p class="hero__lede">A program cockpit for a principal TPM. One fictional initiative, "every new lead gets a first reply within five minutes", run end to end: outcomes and workstreams, competing asks turned into one scope, the dependency map and its risks, milestones with a re-plan, live status and quality gates, AI that drafts while people approve, and one page for leadership.</p>
+      <div class="hero__cta">
+        <a class="btn-ink" href="#s1"><span>Walk the seven steps</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="btn-line" href="#map">Jump to the JD map</a>
+      </div>
+    </div>
+    <div class="hero__viz card-fx" data-notilt>
+      <div class="viz__head"><span class="mono">Live lead lines · synthetic</span><span class="legend mono"><i class="lg lg--a"></i>Intake <i class="lg lg--b"></i>Messaging <i class="lg lg--c"></i>App <i class="lg lg--d"></i>Support</span></div>
+      <canvas id="lines" class="hero__lines" aria-label="Animated transit map: new leads travel four team lines toward a five-minute first-reply station; late leads turn red"></canvas>
+      <div class="lines__foot mono"><span>leads in <b id="lnIn">0</b></span><span>replied ≤ 5 min <b class="g" id="lnOk">0</b></span><span>median <b id="lnMed">0:00</b></span><span>late <b class="r" id="lnLate">0</b></span></div>
+    </div>
+  </div>
+  <div class="wrap hero__stats">
+    <div class="stat card-fx"><b data-count="41" data-suffix=" min">0</b><span>median time to first reply today, across all leads (synthetic)</span></div>
+    <div class="stat card-fx"><b data-count="5" data-suffix=" min" data-prefix="≤ ">0</b><span>the fictional target: a first reply for every new lead</span></div>
+    <div class="stat card-fx"><b data-count="6">0</b><span>workstreams, KL-01 to KL-06, each with one owning team</span></div>
+    <div class="stat card-fx stat--v"><b data-count="1">0</b><span>page for leadership: decision, risk, date</span></div>
+  </div>
+  <div class="marq" aria-hidden="true">
+    <div class="marq__row"><span>business goal</span><span>measurable outcomes</span><span>competing asks</span><span>one scope</span><span>dependency map</span><span>risk owners</span><span>milestones</span><span>re-plan</span><span>quality gates</span><span>live status</span><span>AI drafts, people approve</span><span>one recommendation</span></div>
+  </div>
+</section>
+
+<!-- ================= S1 GOAL → PROGRAM ================= -->
+<section class="sec" id="s1" data-narrate="s1">
+  <div class="wrap">
+    <header class="sec__head">
+      <p class="sec__num mono"><b>1</b>Goal to program</p>
+      <h2 class="sec__title">One business goal, broken into outcomes, owners and exit tests.</h2>
+      <p class="sec__jd"><span class="mono">JD</span>"Translate business objectives into clear technical program structures, execution plans, and measurable outcomes."</p>
+    </header>
+    <div class="goal">
+      <div class="card-fx tree" data-notilt>
+        <div class="card__bar"><p class="mono">Program structure · Keyline speed-to-lead</p><span class="pill mono" id="treeState">tracing KL-01</span></div>
+        <div class="tree__wrap">
+          <svg class="tree__svg" id="treeSvg" aria-hidden="true"></svg>
+          <div class="tree__cols" id="treeCols">
+            <div class="tcol" data-c="obj"><h4 class="mono">Objective</h4>
+              <div class="tn tn--obj" data-id="OBJ"><b>First reply ≤ 5 min</b><span>for every new lead · today 41 min median</span></div>
+            </div>
+            <div class="tcol" data-c="out"><h4 class="mono">Outcomes</h4>
+              <div class="tn" data-id="O1"><b>O1 · median ≤ 5 min</b><span>from 41 min</span></div>
+              <div class="tn" data-id="O2"><b>O2 · 90% in 5 min</b><span>from 22% of leads</span></div>
+              <div class="tn tn--guard" data-id="O3"><b>O3 · agent trust holds</b><span>guardrail: opt-outs ≤ 2%</span></div>
+            </div>
+            <div class="tcol" data-c="ws"><h4 class="mono">Workstreams</h4></div>
+            <div class="tcol" data-c="ms"><h4 class="mono">Milestones</h4>
+              <div class="tn tn--ms" data-id="M1"><b>M1 · design locked</b><span>week 2</span></div>
+              <div class="tn tn--ms" data-id="M2"><b>M2 · pilot, 5% of teams</b><span>week 7</span></div>
+              <div class="tn tn--ms" data-id="M3"><b>M3 · ramp to 50%</b><span>week 10</span></div>
+              <div class="tn tn--ms" data-id="M4"><b>M4 · general availability</b><span>week 12</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-fx wsp" id="wsPanel" data-notilt>
+        <p class="mono card__k">Selected workstream</p>
+        <p class="wsp__id mono" id="wspId">KL-01</p>
+        <h3 id="wspName">Lead capture and dedupe</h3>
+        <dl class="wsp__dl">
+          <div><dt class="mono">Owner</dt><dd id="wspOwner">Lead Intake</dd></div>
+          <div><dt class="mono">Serves</dt><dd id="wspOut">O1, O2</dd></div>
+          <div><dt class="mono">Lands by</dt><dd id="wspMs">M1 · week 2</dd></div>
+          <div><dt class="mono">Depends on</dt><dd id="wspDep">none</dd></div>
+        </dl>
+        <div class="wsp__done"><span class="mono">Done when</span><p id="wspDone">One lead record within 2 s of arrival; duplicates under 0.1%.</p></div>
+        <div class="wsp__count mono"><span><b data-count="1">0</b>objective</span><span><b data-count="3">0</b>outcomes</span><span><b data-count="6">0</b>workstreams</span><span><b data-count="4">0</b>milestones</span></div>
+      </div>
+    </div>
+    <aside class="how card-fx">
+      <p class="how__k mono">How I'd approach it</p>
+      <ul>
+        <li>Start from the outcome leadership will judge, then work backward: outcomes with a baseline, workstreams with one owning team each, milestones with an exit test, not just a date.</li>
+        <li>Name the guardrail outcome up front (agent trust), so the team cannot hit five minutes by spamming clients.</li>
+        <li>On T-Mobile's Message Store I owned product definition, the message-storage roadmap and the 0-to-1 milestones, and translated business needs into system requirements, specifications and partner API designs.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= S2 AMBIGUITY → CLARITY ================= -->
+<section class="sec" id="s2" data-narrate="s2">
+  <div class="wrap">
+    <header class="sec__head">
+      <p class="sec__num mono"><b>2</b>Ambiguity to clarity</p>
+      <h2 class="sec__title">Four teams want four different things. Ship one scope they can all live with.</h2>
+      <p class="sec__jd"><span class="mono">JD</span>"Skilled at translating ambiguous or competing requirements into structured, measurable programs" · "creating clarity in ambiguous problem spaces and ensuring alignment with product and engineering leadership."</p>
+    </header>
+    <div class="clar">
+      <div class="card-fx clar__board" data-notilt>
+        <div class="card__bar">
+          <p class="mono">Requirement set · v1 scope</p>
+          <div class="seg" role="radiogroup" aria-label="View" id="clarSeg">
+            <span class="seg__thumb" aria-hidden="true"></span>
+            <button type="button" role="radio" aria-checked="true" data-v="asks">Competing asks</button>
+            <button type="button" role="radio" aria-checked="false" data-v="scope">Scoped v1</button>
+          </div>
+        </div>
+        <div class="clar__stage" id="clarStage">
+          <svg class="clar__svg" id="clarSvg" aria-hidden="true"></svg>
+          <div class="clar__asks" id="clarAsks">
+            <article class="qa" data-src="P"><i class="mono">P · Product</i><q>Reply to every lead instantly with AI. Speed wins the lead.</q><em class="mono tension">conflicts with A</em></article>
+            <article class="qa" data-src="A"><i class="mono">A · Agents, via Sales</i><q>Don't let a bot talk to my clients. Just alert me faster, wherever I am.</q><em class="mono tension">conflicts with P</em></article>
+            <article class="qa" data-src="S"><i class="mono">S · Support</i><q>Stop sending leads to agents who are off shift. Those become our tickets.</q><em class="mono tension">needs presence data</em></article>
+            <article class="qa" data-src="O"><i class="mono">O · Operations</i><q>Whatever ships: no new pager rotation, and no new dashboard nobody reads.</q><em class="mono tension">constraint</em></article>
+          </div>
+          <ol class="clar__reqs" id="clarReqs">
+            <li data-from="P A"><b class="mono">R1</b><span>Agent-branded acknowledgement within 60 s, from a template the agent approves</span><em class="mono">P · A</em></li>
+            <li data-from="S A"><b class="mono">R2</b><span>Route only to agents marked available; skip anyone off shift</span><em class="mono">S · A</em></li>
+            <li data-from="A P"><b class="mono">R3</b><span>Push alert with one-tap reply on mobile</span><em class="mono">A · P</em></li>
+            <li data-from="S P"><b class="mono">R4</b><span>Unanswered after 3 min: hand to a backup agent, logged</span><em class="mono">S · P</em></li>
+            <li data-from="O"><b class="mono">R5</b><span>Alerts join the existing on-call; speed-to-lead lives in the current ops view</span><em class="mono">O</em></li>
+            <li class="is-out" data-from="P"><b class="mono">Out</b><span>AI writing and sending replies on its own. Phase 2: agent opt-in, drafts first (step 6)</span><em class="mono">P</em></li>
+          </ol>
+        </div>
+      </div>
+      <div class="card-fx trade" data-notilt>
+        <p class="mono card__k">Three ways to hit five minutes · scored 0 to 5</p>
+        <div class="trade__key mono"><span></span><span>Speed</span><span>Agent trust</span><span>Confidence</span><span>Build cost</span></div>
+        <div class="trade__row" data-s="5,1,2,2"><b>A · AI auto-reply to every lead now</b></div>
+        <div class="trade__row" data-s="2,5,5,5"><b>B · Faster alerts only</b></div>
+        <div class="trade__row is-rec" data-s="4,4,4,3"><b>C · Acknowledge, route, fall back <em class="mono">recommended</em></b></div>
+        <p class="trade__rec"><b>Recommendation:</b> C now, A later as a measured experiment. C reaches the target with the agent still in the conversation; AI replies come back as an opt-in once drafts prove themselves. Build cost: higher is cheaper.</p>
+      </div>
+    </div>
+    <aside class="how card-fx">
+      <p class="how__k mono">How I'd approach it</p>
+      <ul>
+        <li>Write every ask in the asker's own words first, and say which ones conflict and why, before anyone argues about solutions.</li>
+        <li>Separate the need from the proposed fix: product needs speed, agents need trust. An agent-branded acknowledgement serves both, and the leftover goes to a named phase, not a vague "later".</li>
+        <li>On T-Mobile's Message Store I collected product, operations and marketing requirements, consolidated them, and wrote them as one set of technical requirements.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= S3 ARCHITECTURE & RISK ================= -->
+<section class="sec" id="s3" data-narrate="s3">
+  <div class="wrap">
+    <header class="sec__head">
+      <p class="sec__num mono"><b>3</b>Architecture and risk</p>
+      <h2 class="sec__title">Map every dependency, then recommend the option that lets teams ship on their own.</h2>
+      <p class="sec__jd"><span class="mono">JD</span>"Partner with engineering and technical leaders to influence architectural direction, identify risks, recommend scalable solutions, and guide teams toward sound technical decisions."</p>
+    </header>
+    <div class="arch">
+      <div class="card-fx arch__map" data-notilt>
+        <div class="card__bar">
+          <p class="mono">Dependency map · 4 teams · illustrative services</p>
+          <div class="seg" role="radiogroup" aria-label="Integration option" id="archSeg">
+            <span class="seg__thumb" aria-hidden="true"></span>
+            <button type="button" role="radio" aria-checked="true" data-v="p2p">Point to point</button>
+            <button type="button" role="radio" aria-checked="false" data-v="bus">Event stream</button>
+          </div>
+        </div>
+        <div class="arch__stage" id="archStage"><svg class="arch__svg" id="archSvg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Dependency graph of eleven illustrative services across four teams"></svg></div>
+        <div class="arch__stats">
+          <div><b class="mono" id="aEdges">0</b><span>direct calls between teams</span></div>
+          <div><b class="mono" id="aTeams">0</b><span>teams to coordinate when routing changes</span></div>
+          <div><b class="mono" id="aNew">0</b><span>services touched to add one new consumer</span></div>
+        </div>
+        <p class="arch__rec" id="archRec"></p>
+      </div>
+      <div class="card-fx risks" data-notilt>
+        <p class="mono card__k">Risk register · owner · mitigation</p>
+        <ul class="rlist" id="riskList">
+          <li data-node="avail"><i class="sev sev--h mono">H</i><div><b>R-1 · Availability goes stale</b><span>An agent shows free but is not. <em>Owner Mobile App</em> · heartbeat every 60 s, expire after 2 min, fall back to schedules.</span></div></li>
+          <li data-node="msg"><i class="sev sev--m mono">M</i><div><b>R-2 · Text bursts get throttled</b><span>Carrier limits at peak hours. <em>Owner Messaging</em> · rate-limited queue, registered sender IDs.</span></div></li>
+          <li data-node="dedupe"><i class="sev sev--m mono">M</i><div><b>R-3 · One lead, two agents</b><span>Duplicate leads double-notify. <em>Owner Lead Intake</em> · idempotency key at intake, dedupe before routing.</span></div></li>
+          <li data-node="fallback"><i class="sev sev--m mono">M</i><div><b>R-4 · Night fallback coverage</b><span>Backup agents thin after hours. <em>Owner Support Ops</em> · time-zone pods, team lead as last resort.</span></div></li>
+          <li data-node="bus"><i class="sev sev--l mono">L</i><div><b>R-5 · Event schema drift</b><span>Teams change payloads independently. <em>Owner TPM with eng leads</em> · versioned schema, contract tests in CI.</span></div></li>
+        </ul>
+        <p class="rlist__hint mono">Hover or tap a risk to find it on the map.</p>
+      </div>
+    </div>
+    <aside class="how card-fx">
+      <p class="how__k mono">How I'd approach it</p>
+      <ul>
+        <li>Draw the dependency map with the engineering leads in week one, and argue about the boxes before anyone writes code.</li>
+        <li>Recommend the option that lets teams ship independently, and write down what it costs: here, a shared event schema someone has to own.</li>
+        <li>I signed off the cold-storage design for T-Mobile's Message Storage after traffic and TTL capacity modeling and a proof of concept weighed slower retrieval; the relevant data-center footprint fell 30% after deployment.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= S4 EXECUTION ================= -->
+<section class="sec" id="s4" data-narrate="s4">
+  <div class="wrap">
+    <header class="sec__head">
+      <p class="sec__num mono"><b>4</b>Execution</p>
+      <h2 class="sec__title">Plan the slip before it happens, and keep the pilot date when it does.</h2>
+      <p class="sec__jd"><span class="mono">JD</span>"Lead program execution from concept through delivery, shaping scope, breaking work into milestones, anticipating risks, and enabling teams to deliver reliably."</p>
+    </header>
+    <div class="exe">
+      <div class="card-fx gantt" data-notilt>
+        <div class="card__bar">
+          <p class="mono">Milestone plan · weeks 1 to 14</p>
+          <div class="seg" role="radiogroup" aria-label="Schedule scenario" id="planSeg">
+            <span class="seg__thumb" aria-hidden="true"></span>
+            <button type="button" role="radio" aria-checked="true" data-v="plan">Plan</button>
+            <button type="button" role="radio" aria-checked="false" data-v="slip">Slip</button>
+            <button type="button" role="radio" aria-checked="false" data-v="replan">Re-plan</button>
+          </div>
+        </div>
+        <div class="gantt__scroll">
+          <div class="gantt__grid" id="gantt">
+            <div class="gantt__weeks mono" id="ganttWeeks"></div>
+            <div class="gantt__rows" id="ganttRows"></div>
+            <div class="gantt__ms" id="ganttMs"></div>
+            <i class="gantt__today" id="ganttToday"><span class="mono">today · wk 5</span></i>
+          </div>
+        </div>
+      </div>
+      <div class="card-fx plan__info" data-notilt>
+        <p class="mono card__k" id="planK">Scenario · plan</p>
+        <h3 id="planH">Pilot week 7, GA week 12.</h3>
+        <p id="planP"></p>
+        <div class="plan__nums">
+          <div><span class="mono">Pilot (M2)</span><b class="mono" id="pnPilot">wk 7</b></div>
+          <div><span class="mono">GA (M4)</span><b class="mono" id="pnGa">wk 12</b></div>
+          <div><span class="mono">Buffer</span><b class="mono" id="pnBuf">2 wk</b></div>
+        </div>
+        <button class="btn-line btn-sm" id="slipBtn" type="button">Simulate the slip</button>
+      </div>
+    </div>
+    <aside class="how card-fx">
+      <p class="how__k mono">How I'd approach it</p>
+      <ul>
+        <li>Cut the work at the seams between teams, and give every milestone an exit test the teams agreed to in advance.</li>
+        <li>Pre-plan the likely slip: the riskiest dependency gets a fallback mode before it is needed, and the program holds the buffer instead of spreading it across teams.</li>
+        <li>At Comverse I deployed and integrated MMS systems through the SDLC, coordinating R&amp;D, deployment teams in the US and Israel, and release management, with approved Methods of Procedure designed for five-nines availability.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= S5 RELIABILITY & VISIBILITY ================= -->
+<section class="sec" id="s5" data-narrate="s5">
+  <div class="wrap">
+    <header class="sec__head">
+      <p class="sec__num mono"><b>5</b>Reliability and visibility</p>
+      <h2 class="sec__title">One live view, gates with numbers, and fewer meetings about status.</h2>
+      <p class="sec__jd"><span class="mono">JD</span>"Drive process and operational improvements that enhance visibility, reduce coordination costs, and strengthen platform reliability and maturity."</p>
+    </header>
+    <div class="rel">
+      <div class="card-fx status" data-notilt>
+        <div class="card__bar"><p class="mono">Live status · generated from the tracker</p><span class="pill mono is-live" id="statusAge">refreshed just now</span></div>
+        <div class="status__rows" id="statusRows"></div>
+      </div>
+      <div class="card-fx gates" data-notilt>
+        <div class="card__bar"><p class="mono">Ramp gate (M3) · quality gates</p><span class="pill mono" id="gateVerdict">checking</span></div>
+        <ul class="glist" id="gateList"></ul>
+        <p class="gates__note" id="gateNote">The ramp to 50% of teams waits until every gate passes.</p>
+        <button class="btn-line btn-sm" id="gateBtn" type="button">Run the gate check again</button>
+      </div>
+      <div class="card-fx coord" data-notilt>
+        <div class="card__bar">
+          <p class="mono">Coordination cost · synthetic</p>
+          <div class="seg" role="radiogroup" aria-label="Before or after" id="coordSeg">
+            <span class="seg__thumb" aria-hidden="true"></span>
+            <button type="button" role="radio" aria-checked="true" data-v="before">Before</button>
+            <button type="button" role="radio" aria-checked="false" data-v="after">After</button>
+          </div>
+        </div>
+        <div class="cbars" id="cbars"></div>
+      </div>
+    </div>
+    <aside class="how card-fx">
+      <p class="how__k mono">How I'd approach it</p>
+      <ul>
+        <li>Generate status from the tracker and the gates, so meetings are for decisions, not for reading status aloud.</li>
+        <li>Quality gates with numbers turn "are we ready?" into a yes or no anyone can check, and keep reliability from being traded away at the last minute.</li>
+        <li>For T-Mobile's Message Store I built the platform's operational dashboard and defined retention policies enforced in the platform; at Comverse, deployment procedures were designed for five-nines availability.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= S6 AI IN THE WORKFLOW ================= -->
+<section class="sec" id="s6" data-narrate="s6">
+  <div class="wrap">
+    <header class="sec__head">
+      <p class="sec__num mono"><b>6</b>AI in the workflow</p>
+      <h2 class="sec__title">AI drafts. A person checks, fixes and approves.</h2>
+      <p class="sec__jd"><span class="mono">JD</span>"Champion AI adoption by identifying opportunities to incorporate AI into agent-facing products and engineering workflows, and modeling effective use of AI tools."</p>
+    </header>
+    <div class="ai">
+      <div class="card-fx aist" data-notilt>
+        <div class="card__bar"><p class="mono">Engineering workflow · Friday status</p><span class="pill mono" id="aiState">drafting</span></div>
+        <div class="aist__src mono"><span>tracker · 46 items</span><span>gates · 5</span><span>risks · 5</span><span>merged changes · 7 days</span></div>
+        <div class="aist__doc" id="aiDoc" aria-live="polite"></div>
+        <div class="aist__check" id="aiCheck">
+          <p class="mono">Human check · claims against sources</p>
+          <ul id="aiClaims"></ul>
+        </div>
+        <div class="aist__act">
+          <button class="btn-line btn-sm" id="aiFix" type="button">Apply the fix</button>
+          <button class="btn-ink btn-sm" id="aiApprove" type="button"><span>Approve and send</span></button>
+          <span class="aist__sent mono" id="aiSent">Approved by the TPM · sent to the leadership channel (simulated)</span>
+        </div>
+      </div>
+      <div class="card-fx agent" data-notilt>
+        <div class="card__bar"><p class="mono">Agent-facing · concept only</p><span class="pill mono">phase 2</span></div>
+        <div class="phone">
+          <div class="phone__top mono"><span>New lead · 0:42 ago</span><b id="agentTimer">0:42</b></div>
+          <div class="bub bub--in" id="bubIn">Hi! Is the 3-bed on Maple St still available? Could we see it Saturday morning?</div>
+          <div class="bub bub--draft" id="bubDraft"><i class="mono">Suggested reply · draft</i><span id="draftTxt"></span></div>
+          <div class="phone__btns"><button class="chip-btn" id="agentEdit" type="button">Edit</button><button class="chip-btn chip-btn--go" id="agentSend" type="button">Send as me</button></div>
+          <p class="phone__sent mono" id="agentSent">Sent by the agent · 1:08 after the lead arrived</p>
+        </div>
+        <ul class="guard">
+          <li>The agent sends. Nothing goes out on its own in this phase.</li>
+          <li>No price, legal or lending claims in drafts.</li>
+          <li>Every draft logged; edit rate and opt-outs measured in the pilot.</li>
+          <li>Teams opt in one at a time.</li>
+        </ul>
+      </div>
+    </div>
+    <aside class="how card-fx">
+      <p class="how__k mono">How I'd approach it</p>
+      <ul>
+        <li>Use AI where the data already exists: status drafts from the tracker and gates, risk summaries, decision memos, with a named person accountable for what gets sent.</li>
+        <li>For agents, start with drafts the agent edits and sends, and measure edit rate and opt-outs before any automation. This concept itself was built with AI coding and voice tools.</li>
+        <li>In T-Mobile's voicemail AI program I led a five-vendor evaluation across accuracy, cost and integration; transcription and translation OPEX fell about 60% and accuracy rose about 30%.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= S7 EXEC REVIEW ================= -->
+<section class="sec" id="s7" data-narrate="s7">
+  <div class="wrap">
+    <header class="sec__head">
+      <p class="sec__num mono"><b>7</b>Leadership review</p>
+      <h2 class="sec__title">One page: the decision first, then the risk, then the date.</h2>
+      <p class="sec__jd"><span class="mono">JD</span>"Exceptional communication skills, with the ability to engage senior leaders confidently and concisely."</p>
+    </header>
+    <div class="exec">
+      <div class="flip" id="flip">
+        <article class="flip__face flip__front card-fx" data-notilt>
+          <div class="stamp mono" id="stamp" aria-hidden="true">Recommend<br>approve</div>
+          <p class="mono card__k">Recommendation · Keyline speed-to-lead · week 6</p>
+          <h3 class="exec__dec">Start the pilot in week 7 with schedule-based routing, and hold the ramp until live availability passes its gate.</h3>
+          <div class="exec__grid">
+            <div>
+              <h4 class="mono">Why</h4>
+              <ul class="exec__why">
+                <li>Real pilot data three weeks sooner than waiting for live availability.</li>
+                <li>Agents stay in the conversation: acknowledgement and alerts, no unattended AI replies.</li>
+                <li>GA holds week 12, with one week of buffer left.</li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="mono">Risks · owner · mitigation</h4>
+              <ul class="risks2">
+                <li><i class="sev sev--h mono">H</i><span><b>Stale availability (R-1)</b> · Mobile App · heartbeat, 2-min expiry, schedule fallback</span></li>
+                <li><i class="sev sev--m mono">M</i><span><b>Crash-free 99.2% vs 99.5% gate</b> · Mobile App · fix in build 4.12; ramp waits</span></li>
+                <li><i class="sev sev--m mono">M</i><span><b>Night fallback coverage</b> · Support Ops · time-zone pods by week 9</span></li>
+              </ul>
+            </div>
+          </div>
+          <h4 class="mono">Delivery outlook · confidence</h4>
+          <div class="outlook" id="outlook">
+            <div class="ol"><span>M2 pilot, 5% of teams</span><i><s style="--a:0%;--b:50%"></s></i><b class="mono">wk 7 · 85%</b></div>
+            <div class="ol"><span>M3 ramp to 50%</span><i><s style="--a:30%;--b:78%"></s></i><b class="mono">wk 11 · 70%</b></div>
+            <div class="ol"><span>M4 general availability</span><i><s style="--a:42%;--b:86%"></s></i><b class="mono">wk 12 · 70%</b></div>
+            <div class="ol"><span>O1 median ≤ 5 min after GA</span><i><s style="--a:55%;--b:100%"></s></i><b class="mono">wk 14 · 65%</b></div>
+          </div>
+          <div class="exec__ask"><span class="mono">Decision needed</span><b>Approve the flag-gated pilot, by Thursday.</b></div>
+          <button class="btn-line btn-sm" id="flipBtn" type="button" aria-pressed="false">See what's behind it</button>
+        </article>
+        <article class="flip__face flip__back card-fx" data-notilt aria-hidden="true">
+          <p class="mono card__k">Behind the scenes · worked before the room</p>
+          <h3>Everything that did not need leadership's time.</h3>
+          <div class="behind">
+            <div><b data-count="4">0</b><span>competing asks reconciled into 5 requirements</span></div>
+            <div><b data-count="11">0</b><span>services mapped across 4 teams</span></div>
+            <div><b data-count="5">0</b><span>risks, each with an owner and a mitigation</span></div>
+            <div><b data-count="3">0</b><span>schedule scenarios: plan, slip, re-plan</span></div>
+            <div><b data-count="5">0</b><span>quality gates with numeric thresholds</span></div>
+            <div><b data-count="1">0</b><span>decision that needs this room</span></div>
+          </div>
+          <p class="behind__note">Engineering leads for all four teams, plus Product, Design and Operations, saw the plan and the re-plan before this review.</p>
+          <button class="btn-line btn-sm" id="flipBack" type="button">Back to the recommendation</button>
+        </article>
+      </div>
+    </div>
+    <aside class="how card-fx">
+      <p class="how__k mono">How I'd approach it</p>
+      <ul>
+        <li>One page: the decision first, then why, the risks with owners, and the outlook with confidence. Not a menu of options.</li>
+        <li>Pre-wire each engineering lead, so nothing on the page surprises them and the room spends its time on the one decision.</li>
+        <li>For T-Mobile's voicemail AI I brought one recommendation out of five vendors, with SVP final approval for the AI Voice project, and set up executive cost reviews that moved from daily to weekly and monthly.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= WHY JIM ================= -->
+<section class="sec why" id="why" data-narrate="why">
+  <div class="wrap">
+    <header class="sec__head">
+      <p class="sec__num mono"><b>J</b>Why Jim</p>
+      <h2 class="sec__title">The program is synthetic. The experience is real.</h2>
+      <p class="why__role">Principal Engineer / Technical Product Owner, System Architecture, T-Mobile · Feb 2013 to Apr 2026 · 15+ years leading multi-team telecom platform delivery</p>
+    </header>
+    <div class="proofs">
+      <article class="proof card-fx"><i class="mono">Business goal into requirements</i><h3>Message Store roadmap</h3><p>Owned Message Store product definition, the message-storage roadmap and managed deployment. Consolidated product, operations and marketing requirements into one set of technical requirements, and directed Mavenir's implementation against them while holding MMS program-schedule responsibility.</p></article>
+      <article class="proof card-fx"><i class="mono">One recommendation</i><h3>Five-vendor voicemail AI</h3><p>Compared AWS, Google, Microsoft, IBM and Nuance on accuracy, cost and integration and recommended one, with SVP final approval for the AI Voice project. OPEX about <b>-60%</b>, accuracy about <b>+30%</b>, delivered on time and within budget.</p></article>
+      <article class="proof card-fx"><i class="mono">Architecture tradeoff</i><h3>Cold storage, <b>-30%</b> footprint</h3><p>Signed off the cold-storage design after traffic and TTL capacity modeling and a proof of concept weighed slower retrieval; the relevant data-center footprint fell 30% after deployment.</p></article>
+      <article class="proof card-fx"><i class="mono">ML platform at scale</i><h3>Kubernetes ML anti-spam</h3><p>Delivered Kubernetes-based ML anti-spam processing billions of messages a month; spam complaints fell <b>20%</b>.</p></article>
+      <article class="proof card-fx"><i class="mono">Delivery discipline</i><h3>Deployment procedures</h3><p>At Comverse, analyzed customer change requests and defects and produced approved Methods of Procedure designed for five-nines availability; in an earlier Comverse role, executed the Rogers Wireless Insight migration for 550,000 subscribers after the customer approved the plan.</p></article>
+      <article class="proof card-fx"><i class="mono">Inventor</i><h3>8 U.S. patents and publications</h3><p>4 granted patents and 4 published applications, in messaging, voicemail AI, anti-spam and storage.</p></article>
+    </div>
+    <p class="why__gap"><b>What I'd learn first:</b> the Follow Up Boss stack, and how agents and teams actually work their leads day to day. I have not worked in real estate or in a CRM product. <b>What I bring on day one:</b> one requirement set out of many stakeholders, architecture tradeoffs engineering signs off, recommendations executives approve, and delivery discipline from five-nines deployments. I'd share the playbook on this page with FUB's TPMs (no formal people management claimed).</p>
+  </div>
+</section>
+
+<!-- ================= JD MAP ================= -->
+<section class="sec map" id="map">
+  <div class="wrap">
+    <header class="sec__head">
+      <p class="sec__num mono"><b>M</b>JD coverage map</p>
+      <h2 class="sec__title">Each JD line, where it is shown, and the real evidence behind it.</h2>
+    </header>
+    <div class="cov card-fx" data-notilt>
+      <div class="cov__row cov__row--h mono"><span>JD line</span><span>Shown in</span><span>Real evidence</span></div>
+      <div class="cov__row"><span>Define and drive strategic initiatives across multiple engineering teams; clarity in ambiguous problem spaces</span><a href="#s1">Hero · 1 · 2</a><span>Message Store product definition, roadmap and 0-to-1 milestones at T-Mobile</span></div>
+      <div class="cov__row"><span>Translate business objectives into technical program structures, execution plans and measurable outcomes</span><a href="#s1">1 · Goal</a><span>Business needs into system requirements, specifications and partner API designs (incl. Smarsh Archive)</span></div>
+      <div class="cov__row"><span>Connective tissue across engineering, product, design, operations and customer support</span><a href="#s2">2 · Clarity</a><span>Consolidated product, operations and marketing requirements into one technical set; coordinated engineering, vendors and device integration for voicemail AI</span></div>
+      <div class="cov__row"><span>Influence architecture, identify risks, recommend scalable solutions</span><a href="#s3">3 · Architecture</a><span>Cold-storage design sign-off, footprint -30%; changed DIGITS web-to-storage call flows, reducing API calls and integration code</span></div>
+      <div class="cov__row"><span>Lead execution concept to delivery; milestones; anticipate risks; deliver reliably</span><a href="#s4">4 · Execution</a><span>Voicemail AI through production launch and user migration, on time and within budget; MMS program-schedule responsibility</span></div>
+      <div class="cov__row"><span>Process and operational improvements: visibility, coordination cost, platform reliability and maturity</span><a href="#s5">5 · Reliability</a><span>Message Store operational dashboard; five-nines Methods of Procedure; executive cost reviews daily to weekly to monthly</span></div>
+      <div class="cov__row"><span>Champion AI adoption in agent-facing products and engineering workflows; model effective AI use</span><a href="#s6">6 · AI</a><span>Voicemail AI evaluation and launch; Kubernetes ML anti-spam; independent AI agent prototypes (not production); Vanderbilt agentic AI and Google AI certificates</span></div>
+      <div class="cov__row"><span>Engage senior leaders confidently and concisely</span><a href="#s7">7 · Review</a><span>Five-vendor recommendation with SVP final approval for the AI Voice project</span></div>
+      <div class="cov__row"><span>8+ years leading complex, multi-team engineering programs</span><a href="#why">Why Jim</a><span>Comverse deployment TPM (2007 to 2011); T-Mobile Principal Engineer / TPO (2013 to 2026); 15+ years of multi-team delivery</span></div>
+      <div class="cov__row"><span>Mentor TPMs and scale program leadership</span><a href="#why">Why Jim</a><span>Gap stated: no formal people management claimed; would share this playbook with the TPM group</span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <p><b>Keyline</b> is an independent concept by Jim Chao, built for the Zillow application, Principal Technical Program Manager, Follow Up Boss engineering, req P751697. The initiative, teams, services, IDs (KL-, R-, M-, G-) and every number on this page are synthetic. It is not Zillow production data, does not describe how Follow Up Boss works internally, and is not T-Mobile production data.</p>
+    <a class="btn-line" href="#top">Back to top</a>
+  </div>
+</footer>
+
+<!-- Libraries: exact versions from cdnjs / jsDelivr, with a self-hosted copy if the CDN is unreachable -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+<script>window.gsap||document.write('<script src="assets/vendor/gsap.min.js?v=1"><\/script>')</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
+<script>window.ScrollTrigger||document.write('<script src="assets/vendor/ScrollTrigger.min.js?v=1"><\/script>')</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js"></script>
+<script>window.SplitText||document.write('<script src="assets/vendor/SplitText.min.js?v=1"><\/script>')</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/Flip.min.js"></script>
+<script>window.Flip||document.write('<script src="assets/vendor/Flip.min.js?v=1"><\/script>')</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+<script>window.anime||document.write('<script src="assets/vendor/anime.min.js?v=1"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>window.Lenis||document.write('<script src="assets/vendor/lenis.min.js?v=1"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
+<script>window.Motion||document.write('<script src="assets/vendor/motion.min.js?v=1"><\/script>')</script>
+<script src="assets/js/audio.js?v=1"></script>
+<script src="assets/js/app.js?v=1"></script>
+</body>
+</html>
