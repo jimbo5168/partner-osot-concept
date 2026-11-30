@@ -99,20 +99,20 @@
     anime({ targets: '.btn-enter, .intro__hint, .intro__skip', opacity: [0, 1], translateY: [16, 0], duration: 900, delay: anime.stagger(120, { start: 1500 }), easing: 'easeOutExpo' });
   }
 
-  /* ---- Opening story (~32 s, placeholder timing until story.mp3 exists). Words type in sync with narration clip "story".
+  /* ---- Opening story (~37 s, timed to assets/audio/story.mp3). Words type in sync with narration clip "story".
      RETIME HERE once story.mp3 exists: t = when the phrase starts, e = when it ends (seconds from clip start).
      While the clip plays the page follows the clip's own clock (audio.currentTime), so only these marks need editing. ---- */
   const STORY = [
-    { t: 0.3, e: 6.2, txt: 'Monday, 9 a.m. Three internal customers, Atlas, Beacon and Cirrus, send 42 asks.' },
-    { t: 6.7, e: 11.4, txt: 'Nine bounce at the intake bar: no business case, or no acceptance criteria.' },
-    { t: 11.9, e: 18.6, txt: "Ask B-07, Beacon's seventh, wants more capacity in Region West. Atlas and Cirrus asked for the same thing in other words." },
-    { t: 19.1, e: 24.3, txt: 'They merge into one shared requirement, PR-04, with a latency target engineering can plan against.' },
-    { t: 24.8, e: 27.6, txt: 'Against 60 engineering weeks, six commit now.', hl: true },
-    { t: 28.1, e: 31.6, txt: 'And the executive review gets one recommendation, not a list of options.', hl: true }
+    { t: 0.3, e: 6.8, txt: 'Monday, 9 a.m. Three internal customers, Atlas, Beacon and Cirrus, send 42 asks.' },
+    { t: 7.35, e: 12.46, txt: 'Nine bounce at the intake bar: no business case, or no acceptance criteria.' },
+    { t: 13.01, e: 21.2, txt: "Ask B-07, Beacon's seventh, wants more capacity in Region West. Atlas and Cirrus asked for the same thing in other words." },
+    { t: 21.75, e: 28.16, txt: 'They merge into one shared requirement, PR-04, with a latency target engineering can plan against.' },
+    { t: 28.71, e: 31.56, txt: 'Against 60 engineering weeks, six commit now.', hl: true },
+    { t: 32.11, e: 36.4, txt: 'And the executive review gets one recommendation, not a list of options.', hl: true }
   ];
-  const STORY_END = 32.4;
+  const STORY_END = 37.2;
   // Visual cues, in seconds of the same clip. Move them with the phrases above.
-  const CUE = { card0: 1.2, bounce: 7.4, card1: 12.6, merge: 19.6, commit: 25.2, id: 26.2, rec: 28.6 };
+  const CUE = { card0: 1.2, bounce: 8.05, card1: 13.7, merge: 22.25, commit: 29.1, id: 30.1, rec: 32.6 };
   const storyEl = $('#story'), storyText = $('#storyText');
   const words = [], phraseEls = [];
   STORY.forEach(seg => {
