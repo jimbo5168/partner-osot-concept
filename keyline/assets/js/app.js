@@ -874,22 +874,45 @@
   onSeen($('.aist'), () => aiType(() => runDemo('s6', [[700, aiCheck], [700 + CLAIMS.length * 450 + 1500, aiFixIt], [700 + CLAIMS.length * 450 + 3600, aiApproveIt]])));
   // agent-facing concept
   const DRAFT = 'Hi! Thanks for reaching out. Yes, it is still available. I can show it Saturday at 10:00 or 11:30. Which works better for you?';
-  let agentSec = 42, agentTimer = 0;
+  let agentSec = 42, agentTimer = 0, agentTyping = 0, agentEditing = false;
+  const draftEl = $('#draftTxt'), editBtn = $('#agentEdit'), sendBtn = $('#agentSend');
   function agentTick() { agentSec++; $('#agentTimer').textContent = Math.floor(agentSec / 60) + ':' + String(agentSec % 60).padStart(2, '0'); }
-  function agentSend() {
-    clearInterval(agentTimer); const b = $('#bubDraft'); b.classList.add('is-sent'); b.querySelector('i').textContent = 'Sent by the agent';
-    $('#draftTxt').contentEditable = 'false';
-    $('#agentSent').textContent = `Sent by the agent · ${$('#agentTimer').textContent} after the lead arrived`; $('#agentSent').classList.add('on');
-    $('#agentSend').disabled = true; $('#agentEdit').disabled = true;
+  function finishTyping() { clearInterval(agentTyping); agentTyping = 0; if (!draftEl.textContent || draftEl.textContent.length < DRAFT.length && !agentEditing) draftEl.textContent = DRAFT; }
+  function caretToEnd(n) { const r = document.createRange(); r.selectNodeContents(n); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+  function setEditing(on) {
+    agentEditing = on; const b = $('#bubDraft');
+    draftEl.contentEditable = on ? 'true' : 'false';
+    b.classList.toggle('is-editing', on);
+    b.querySelector('i').textContent = on ? 'Editing · type your own words' : 'Suggested reply · draft (edited)';
+    editBtn.textContent = on ? 'Done' : 'Edit';
+    editBtn.setAttribute('aria-pressed', on);
+    if (on) { draftEl.focus({ preventScroll: true }); caretToEnd(draftEl); }
   }
-  $('#agentSend').addEventListener('click', () => { stopDemo('s6a'); agentSend(); });
-  $('#agentEdit').addEventListener('click', () => { stopDemo('s6a'); const t = $('#draftTxt'); t.contentEditable = 'true'; t.focus(); $('#bubDraft i').textContent = 'Editing · your words'; });
+  function agentSend() {
+    finishTyping(); if (agentEditing) setEditing(false);
+    clearInterval(agentTimer); const b = $('#bubDraft'); b.classList.add('is-sent'); b.querySelector('i').textContent = 'Sent by the agent';
+    $('#agentSent').textContent = `Sent by the agent · ${$('#agentTimer').textContent} after the lead arrived`; $('#agentSent').classList.add('on');
+    sendBtn.disabled = true; editBtn.textContent = 'Try again'; editBtn.dataset.mode = 'reset';
+  }
+  function agentReset() {
+    const b = $('#bubDraft'); b.classList.remove('is-sent', 'is-editing'); b.querySelector('i').textContent = 'Suggested reply · draft';
+    draftEl.textContent = DRAFT; $('#agentSent').classList.remove('on');
+    sendBtn.disabled = false; editBtn.textContent = 'Edit'; delete editBtn.dataset.mode;
+    agentSec = 42; $('#agentTimer').textContent = '0:42'; clearInterval(agentTimer); agentTimer = setInterval(agentTick, 1000);
+  }
+  sendBtn.addEventListener('click', () => { stopDemo('s6a'); agentSend(); });
+  editBtn.addEventListener('click', () => {
+    stopDemo('s6a');
+    if (editBtn.dataset.mode === 'reset') { agentReset(); return; }
+    finishTyping(); setEditing(!agentEditing);
+  });
+  draftEl.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); setEditing(false); } });
+  ['wheel', 'touchmove'].forEach(ev => draftEl.addEventListener(ev, e => e.stopPropagation(), { passive: true }));
   onSeen($('.agent'), () => {
-    if (RM) { $('#draftTxt').textContent = DRAFT; return; }
+    if (RM) { draftEl.textContent = DRAFT; return; }
     agentTimer = setInterval(agentTick, 1000);
     gsap.from('#bubIn', { opacity: 0, y: 14, scale: 0.96, duration: 0.6 });
-    let i = 0; const tt = setInterval(() => { i += 2; $('#draftTxt').textContent = DRAFT.slice(0, i); if (i >= DRAFT.length) clearInterval(tt); }, 28);
-    runDemo('s6a', [[DRAFT.length * 14 + 2600, agentSend]]);
+    let i = 0; agentTyping = setInterval(() => { i += 2; draftEl.textContent = DRAFT.slice(0, i); if (i >= DRAFT.length) { clearInterval(agentTyping); agentTyping = 0; editBtn.classList.add('nudge'); } }, 28);
   });
 
   /* ================= S7 LEADERSHIP REVIEW ================= */
